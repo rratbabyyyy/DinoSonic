@@ -10,3 +10,12 @@ Built on Java 27.0.1.1.
 
 ## For any other developers
 I'm sorry.
+
+## Manual
+Spacebar: Jump
+
+Spin: Down Arrow
+
+Those are literally the only controls.
+
+Also, I couldn't be arsed to implement different game states, so dying just closes the game.
