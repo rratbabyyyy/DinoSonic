@@ -1,7 +1,7 @@
-# DinoSonic
+# DinoSonic v1.1
 Created 12 December, 2026 by [rratbabyyyy](https://github.com/rratbabyyyy)
 
-Updated 18 December, 2026 (v1.1)
+Updated 18 December, 2026
 
 ## Info
 Made this in a week as an excuse to experiment with Java game development.
