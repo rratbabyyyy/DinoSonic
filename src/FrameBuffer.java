@@ -64,7 +64,7 @@ public class FrameBuffer extends JLabel {
         g.drawImage( bg, bgScroll+x, 20+y, null );
         g.drawImage( bg, 300+bgScroll+x, 20+y, null );
     }
-    public void drawEntity(Entity e) { g.drawImage( e.get_sprite(), (int) e.get_x()+x, (int) e.get_y()+y, null ); }
+    public void drawEntity(Entity e) { g.drawImage( e.getSprite(), (int) e.getX()+x, (int) e.getY()+y, null ); }
 
     //
     // HUD Elements:
@@ -72,7 +72,7 @@ public class FrameBuffer extends JLabel {
         newFrame();
         g.setColor( Color.BLACK );
         g.setFont( new Font( "Consolas", 1, 16 ) );
-        g.drawString("Press 'space' to start", 10, 50);
+        g.drawString("Press 'Space' to start", 15, 50);
     }
     public void drawScore( double score, double multiplier ) {
         g.setFont( new Font( "Consolas", 1, 12 ) );

@@ -10,7 +10,7 @@ Doggo said he wanted a Sonic version of the Google Dinosaur game, so fuck it: wh
 public class App {
     public static void main( String[] args ) throws Exception {
         Engine engine = new Engine( 1280, 720, 60.0 );
-        engine.newGame();
+        engine.gameLoop();
     } // </main()>
 }// </App>
 // </>

@@ -15,8 +15,6 @@ public class Sonic extends Playable {
     //
     // Init
     //
-    // state: 0=running; 1=jumping; 2=spinning; 3=dead;
-    //private int w, h;
     private int rings;
 
     private double deltaY;
@@ -26,9 +24,7 @@ public class Sonic extends Playable {
     // Construction
     //
     public Sonic( int x, int y ) throws Exception{
-        String[] spritenames = new String[] { "sonic_run1", "sonic_run2", "sonic_ball1", "sonic_ball2" };
-        super("sonic", spritenames, x, y, 20, 20);
-        this.setTag(0);
+        super("sonic", x, y, 20, 20);
         godmode = false;
     }
 
@@ -45,23 +41,27 @@ public class Sonic extends Playable {
     // Animation
     //
     public void animUpdate( int frame, double ts ){ // Animation Update
-        int gt = frame * (int)ts;
         switch ( getAction() ){
-            case "none" -> { anim_run(gt); } // Running
-            case "jump" -> { anim_jump(gt); } // Jumping
-            case "duck" -> { anim_jump(gt); } // Running and spinning use the same animation
+            case "none" -> { anim_run(frame); } // Running
+            case "jump" -> { anim_jump(frame); } // Jumping
+            case "duck" -> { anim_jump(frame); } // Running and spinning use the same animation
         }
     } // </animUpdate()>
-    public void anim_run( double gt ){
-        if (gt % 6 < 1 ){
-            if ( get_spriteid() == 1 ){ set_sprite(0); }
-            else { set_sprite(1); }
+    public void anim_run( int frame ){
+        if (frame % 6 == 0 ){
+            if ( getSprite() == getSprite("run1.png") ) {
+            setSprite("run2.png"); }
+            else { setSprite("run1.png"); }
         }
     } // </anim_run()>
     public void anim_jump( double gt ){
         if ( gt % 6 < 1 ){
-            if ( get_spriteid() == 2 ){ set_sprite(3); }
-            else { set_sprite(2); }
+            if ( getSprite() == getSprite("ball1.png") ){
+                setSprite("ball2.png");
+            }
+            else {
+                setSprite("ball1.png");
+            }
         }
     } // </anim_jump()>
 
@@ -106,7 +106,7 @@ public class Sonic extends Playable {
         addVector(0, -4.5+deltaY );
 
         // Cancel conditions
-        if ( get_y() >= 66 ){ actionCancel(); set_y(66); deltaY = 0; }
+        if ( getY() >= 66 ){ actionCancel(); set_y(66); deltaY = 0; }
     }
 
     //
@@ -116,7 +116,8 @@ public class Sonic extends Playable {
     //
     // Access/Mutate
     //
-    public int getRings() {return rings;}
+
+    public int getRings() { return rings; }
     public void setRings(int rings) {this.rings = rings;}
     public void addRings(int rings) {this.rings += rings;}
 

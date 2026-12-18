@@ -16,7 +16,7 @@ public class Engine {
     // gamestate; 0 = main menu; 1 = in-game;
 
     private long fstart;
-    private final long gstart, fps;
+    private final long start, fps;
     private double score, dt, ts;
     private double multiplier;
 
@@ -25,7 +25,7 @@ public class Engine {
 
     private int scrolled;
 
-    Sonic sonic;
+    private Sonic sonic;
     //
     // Construction
     //
@@ -37,12 +37,31 @@ public class Engine {
         fb.setBounds(0, 0, x, y);
         fb.setBg( 247, 247, 247 );
         //canvas = window.getCanvas();
-
         window.add(fb);
         fb.setBackground((BufferedImage) (ImageIO.read(new File("resources/sprites/world/foreground.png"))));
-        gstart = System.nanoTime();
-        window.setVisible(true);
+        start = System.nanoTime();
     } // </Engine()>
+
+    public void gameLoop() throws Exception {
+        boolean running = true;
+
+        window.setVisible(true);
+        newGame();
+        gamestate = 0;
+
+        while (running) {
+            fstart = getTime();
+            fb.newFrame();
+            switch (gamestate){
+                case 0 -> { waitStart(); }
+                case 1 -> { update(); }
+            }
+            render();
+            holdFrame();
+            frame++;
+        }
+        quit();
+    }
 
     //
     // State Changes
@@ -50,27 +69,31 @@ public class Engine {
     public void newGame() throws Exception {
         gamestate = 1;
         dt = 1;
-        frame = 1;
         ts = 1;
         score = 0;
         ts = 1;
+        scrolled = 0;
+
+        Entity.removeAll();
 
         sonic = new Sonic( 30, 66 );
-        Entity.add(sonic); // Spawn Sonic
-        //sonic.setGodMode(true);
-
         window.addKeyListener(sonic);
-        scrolled = -2;
-        while (gamestate == 1){
-            update();
-        }
-        quit();
+        Entity.add(sonic);
     }
 
     //
     // Update
+    public void waitStart() throws Exception{
+        try{
+            fb.drawTitle();
+            sonic.set_state(0);
+            sonic.update(dt, 1, frame);
+            System.out.println( sonic.getKey().getKeyCode() );
+            if ( sonic.getKey().getKeyCode() == 32 ) { newGame(); }
+        } catch ( NullPointerException e0 ) {}
+    }
+
     public void update() throws Exception {
-        fstart = getTime();
         // 1. Initialize the screen buffer
         // The internal resolution is 300x225, but it gets scaled up to 1280x960.
 
@@ -98,13 +121,20 @@ public class Engine {
         score += dscore * getDtDouble();
         }
         updateAll(); // Update all entities
-        renderPipeline(); // Render the screen
-        scrolled += -2;
+        scrolled -= 2;
+
         //
-        // 6. If there's still time, keep holding the frame.
-        holdFrame();
-        frame++;
-        //System.out.println( getSpeedFactor() );
+        // Rendering
+
+        // HUD
+        fb.drawBackground(-2);
+        fb.drawScore(score, multiplier);
+        fb.drawRings( sonic.getRings() );
+        fb.drawFps( getDtDouble() );
+
+        // Entities
+        for ( Entity e: Entity.getEnts() ) { fb.drawEntity(e); }
+
     } // </update()>
 
     //
@@ -114,7 +144,7 @@ public class Engine {
         // It's kind of like a busy wait, but it only checks in intervals of 50000 nanoseconds (half a millisecond).
         // It's the best compromise I could come up with between accuracy and not eating up the entire CPU doing literally nothing.
         //
-        Duration d = Duration.ofNanos( 50000 );
+        Duration d = Duration.ofNanos( 100000 );
         while ( (getTime() - fstart) < fps ) { Thread.sleep(d); }
         dt = getTime() - fstart;
 
@@ -136,22 +166,9 @@ public class Engine {
     }
 
     //
-    public void renderPipeline() throws Exception {
-        //double rstart = System.nanoTime();
-        // Init
-        fb.newFrame();
-        // Background
-        fb.drawBackground(-2);
-        // HUD
-        fb.drawRings( sonic.getRings() );
-        //fb.drawFps( getDtDouble() );
-        fb.drawScore(score, multiplier);
-        // Entities
-        for (Entity e: Entity.getEnts()){ fb.drawEntity(e); }
-        // Output
+    public void render() throws Exception {
         fb.setBounds( 0, 0, window.getWidth(), window.getHeight() );
         fb.render( window.getWidth() );
-        //System.out.println(  ( (double) System.nanoTime() - rstart ) / 1000000000 );
     }
 
     //
@@ -161,9 +178,9 @@ public class Engine {
     public int get_frame() { return this.frame; }
     public double getDtDouble() { return (double) ( dt / 1000000000d ); }
 
-    public long getTime() {return System.nanoTime() - gstart; }
+    public long getTime() {return System.nanoTime() - start; }
 
-    public double getGt() { return ( (double) System.nanoTime() - (double) gstart ) / 1000000000d; }
+    public double getGt() { return ( (double) System.nanoTime() - (double) start ) / 1000000000d; }
     public int getGtInt() { return (int) ( dt / 1000000000d ); }
     public double getSpeedFactor() { return (double) dt / (double) fps; }
 

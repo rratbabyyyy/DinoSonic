@@ -11,8 +11,7 @@ public class Ring extends Entity {
     // Construction
     //
     public Ring( int x, int y ) throws Exception {
-        String[] spritenames = new String[] { "ring1", "ring2" };
-        super( "ring", spritenames, x, y, 20, 20);
+        super( "ring", x, y, 20, 20, 3);
         this.setTag(3);
     } // </Ring()>
     //
@@ -29,10 +28,11 @@ public class Ring extends Entity {
     } // </update()>
     public void animUpdate( int frame, double ts ){
         double gt = frame * ts;
-        if ( get_x() <= -20 ){ die(); }
+        if ( getX() <= -20 ){ die(); }
         if ( gt % 10 < 1 ) {
-            if ( this.get_spriteid() == 0 ){ this.set_sprite(1); }
-            else { this.set_sprite(0); }
+            if ( getSprite() == getSprite("ring1.png") )
+            { setSprite("ring2.png"); }
+            else { setSprite("ring1.png"); }
         }
     } // </animUpdate()>
     @Override

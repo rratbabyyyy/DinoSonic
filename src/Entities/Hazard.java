@@ -4,17 +4,22 @@ public class Hazard extends Entity {
     //
     // Init
     //
-    //private static BufferedImage[] sprites = { ImageIO.read( new File( "resources/sprites/hazard/motobug" ) ) };
-
+    private int kind; // Which kind of hazard it is.
     private int speed = 2;
 
     public Hazard(int x, int y) throws Exception{
-        String[] spritenames = {"motobug", "spikes"};
-        super("hazard", spritenames, x, y, 10, 20);
-        set_sprite( (int) Math.round( Math.random() ) );
-        switch (get_spriteid()){
-            case 0 -> { setTag(2); speed += Math.random()*2; }
-            case 1 -> { setTag(1); }
+        /*
+        kind:
+        0=spikes
+        1=motobug
+        */
+        super("hazard", x, y, 10, 20, 0);
+
+        // Mark the kind of hazard as a random int from 0-1.
+        this.kind = (int) Math.round( Math.random() );
+        switch (kind){
+            case 0 -> { setTag(1); setSprite("spikes.png"); }
+            case 1 -> { setTag(2); setSprite("motobug.png"); speed += Math.random() * 2; }
         }
     }
 
@@ -23,7 +28,7 @@ public class Hazard extends Entity {
     @Override
     public void update(double dt, double ts, int frame){
         addVector(-speed * ts, 0);
-        if (get_x() < -30){ die(); }
+        if ( getX() < -30){ die(); }
     }
 
     @Override

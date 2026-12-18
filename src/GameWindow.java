@@ -9,7 +9,7 @@ public class GameWindow extends JFrame {
     setTitle("DinoSonic");
     setSize(x, y);
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    getContentPane().setBackground(new Color(128, 128, 128));
+    getContentPane().setBackground(new Color(247, 247, 247));
     setLayout(null);
 
     setResizable(true);

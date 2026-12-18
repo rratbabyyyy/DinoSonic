@@ -25,8 +25,8 @@ abstract public class Playable extends Entity implements KeyListener {
     
     //
     // Construction
-    public Playable( String name, String[] spritenames, int x, int y, int w, int h) throws Exception{
-        super(name, spritenames, x, y, w, h);
+    public Playable( String name, int x, int y, int w, int h) throws Exception{
+        super(name, x, y, w, h, 0);
     }
     //
     // KeyListener Methods
@@ -37,9 +37,9 @@ abstract public class Playable extends Entity implements KeyListener {
         spacebar=32
         down=40
         s=83
+        r=32
         */
-        //System.out.println( k.getKeyCode() );
-        //if (activeFrames > 0){ return; }
+        this.k = k;
         if (action.equals("none")){
             switch (k.getKeyCode()) {
                 case spacebar -> { action = "jump"; }
@@ -49,6 +49,7 @@ abstract public class Playable extends Entity implements KeyListener {
     }
     @Override
     public void keyReleased(KeyEvent k){
+        this.k = null;
         if (action.equals("jump")) {return;}
         setAction("none");
     }
