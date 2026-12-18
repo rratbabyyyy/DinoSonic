@@ -1,7 +1,7 @@
 # DinoSonic
 Created 12 December, 2026 by [rratbabyyyy](https://github.com/rratbabyyyy)
 
-Updated 18 December, 2026
+Updated 18 December, 2026 (v1.1)
 
 ## Info
 Made this in a week as an excuse to experiment with Java game development.
@@ -12,8 +12,16 @@ Built on Java 27.0.1.1.
 I'm sorry.
 
 ## Manual
-Spacebar: Jump
+- Spacebar: Jump
+- Spin: Down Arrow
 
-Spin: Down Arrow
+Those are the only controls lmao.
 
-Those are literally the only controls.
+## TODO
+
+- Improve the broken-ass score system.
+- Add input buffering.
+- Redraw the spike sprite.
+- Add more hazards types.
+- Run gameLoop as a TimerTask.
+- Add sound?
