@@ -12,7 +12,7 @@ public class GameWindow extends JFrame {
     getContentPane().setBackground(new Color(247, 247, 247));
     setLayout(null);
 
-    setResizable(true);
+    setResizable(false);
 
     setLocationRelativeTo(null);
   }

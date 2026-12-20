@@ -17,7 +17,7 @@ public class Hazard extends Entity {
         // Mark the kind of hazard as a random int from 0-1.
         this.kind = (int) Math.round( Math.random() );
         switch (kind){
-            case 0 -> { setTag(1); setSprite("spikes.png"); setXVec(-speed); }
+            case 0 -> { setTag(1); setSprite("spikes2.png"); setXVec(-speed); }
             case 1 -> { setTag(2); setSprite("motobug.png"); setXVec(-1* ( speed + Math.round( Math.random() * 2 ) ) ); }
         }
     }

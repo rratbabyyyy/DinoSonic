@@ -26,15 +26,15 @@ public class Sonic extends Playable {
     // Animation
     //
     @Override
-    public void animUpdate( int frame, double dt ){ // Animation Update
+    public void animUpdate( int frame, double ts ){ // Animation Update
         switch ( action ){
-            case "none" -> { anim_run(frame, dt); } // Running
+            case "none" -> { anim_run(frame, ts); } // Running
             case "jump" -> { anim_jump(frame); } // Jumping
             case "roll" -> { anim_jump(frame); } // Running and spinning use the same animation
         }
     } // </animUpdate()>
-    public void anim_run( int frame, double dt ){
-        if ( (frame * dt)%6 == 0 ){
+    public void anim_run( int frame, double ts ){
+        if ( (frame * ts)%6 == 0 ){
             if ( sprite == sprites.get("run1.png") ) {
             setSprite("run2.png"); }
             else { setSprite("run1.png"); }

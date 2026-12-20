@@ -37,8 +37,6 @@ abstract public class Entity {
 
     private double xVec, yVec;
 
-    private double lifetime; // How long the object has existed.
-
     // Construction
     public Entity( String name, int x, int y, int w, int h, int tag ) throws Exception {
         this.name = name;
@@ -85,19 +83,20 @@ abstract public class Entity {
     //
     // Update
     //
-    public void update( int frame, double dt ){
-        updateVec(xVec * dt, yVec * dt);
-        animUpdate(frame, dt);
-        addLifeTime(dt);
+    public void update( int frame, double ts){
+        updateVec(xVec * ts, yVec * ts);
+        animUpdate(frame, ts);
         if ( getX() < -100 ) { die(); }
     }
     abstract public void onCollide(Entity e);
-    abstract public void animUpdate(int frame, double dt);
+    abstract public void animUpdate(int frame, double ts);
     public void die() { this.setState(-1); }
     //
     // Mutate Methods
     //
     public void setSprite( String name ){ this.sprite = getSprite(name);  }
+
+    public String getName() { return name; }
 
     public void setState( int state ) { this.state = state; }
     public void setX( double x ) { this.x = x; }
@@ -107,8 +106,6 @@ abstract public class Entity {
 
     //
     // Vectors
-    public void setPos(int x, int y) { this.x = x; this.y = y; this.bounds = new Rectangle(x,y,w,h); }
-    // xVec
     public void setXVec(double xVec) { this.xVec = xVec; }
     public void addXVec(double xVec) { this.xVec += xVec; }
     public double getXVec() { return xVec; }
@@ -125,9 +122,6 @@ abstract public class Entity {
         x += xVec; y += yVec; // Positive X moves left, positive Y moves up.
         bounds.setLocation( (int) x, (int) y ); // Bounds can only take integer values.
     }
-    // Lifetime
-    public void addLifeTime(double dt) { this.lifetime += dt; }
-    public double getLifeTime() { return this.lifetime; }
     //
     // Access Methods
     //

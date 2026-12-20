@@ -26,5 +26,4 @@ I'm sorry.
 - Improve the broken-ass score system.
 - Redraw the spike sprite.
 - Add more hazards types.
-- Run gameLoop as a TimerTask.
 - Sound?

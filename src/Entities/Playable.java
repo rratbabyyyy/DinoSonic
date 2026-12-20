@@ -47,17 +47,20 @@ abstract public class Playable extends Entity implements KeyListener {
     //
     // Entity Overrides
     @Override
-    public void update(int frame, double dt){
+    public void update(int frame, double ts){
         // System.out.format( "Frame %s, Position(%s, %s), Vector(%s, %s)\n", frame, getX(), getY(), getXVec(), getYVec() );
         this.frame = frame;
         checkCollide();
         checkAction();
 
+        /*
+        // Remember to comment this out for release
         if (a) { xVel = -1; }
         if (d) {xVel = 1; }
         setXVec( 2*xVel );
+        */
 
-        super.update(frame, dt);
+        super.update(frame, 1);
     }
     
     @Override
@@ -73,7 +76,10 @@ abstract public class Playable extends Entity implements KeyListener {
                     }
                 }
             }
-            case 3 -> { addRings(1); }
+            case 3 -> {
+                if ( e.getName().equals("emerald") ) { addRings(49); }
+                addRings(1);
+            }
         }
         e.onCollide(this);
     }
