@@ -22,18 +22,22 @@ abstract public class Entity {
     //
     // Static Fields
     //
-    private static final ArrayList<Entity> entities = new ArrayList<>();
-    private static final HashMap<String, BufferedImage> sprites = cacheSprites();
+    protected static final ArrayList<Entity> entities = new ArrayList<>();
+    protected static final HashMap<String, BufferedImage> sprites = cacheSprites();
 
-    private BufferedImage sprite;
+    protected BufferedImage sprite;
     
-    private int spriteid, state;
+    private int state;
     private double x, y;
     private final int w, h; // The width and height of the entity's hitbox.
     private int tag;   // The entity's tag is used as a shorthand for which behaviour to trigger when Sonic collides with it.
                         // 0=no-collide; 1=hazard; 2=enemy; 3=ring;
     private Rectangle bounds;
     private final String name;
+
+    private double xVec, yVec;
+
+    private double lifetime; // How long the object has existed.
 
     // Construction
     public Entity( String name, int x, int y, int w, int h, int tag ) throws Exception {
@@ -44,27 +48,7 @@ abstract public class Entity {
         this.bounds = new Rectangle(x,y,w,h);
         this.state = 0;
     }
-    /*
-    
-    [ W A R N I N G ! ! ! ]
-    This method was shit.
 
-    public BufferedImage[] loadSprites( String[] snames, String name ) throws IOException {
-        // snames = { "sonic_run1", "sonic_run2", "sonic_ball1", "sonic_ball2"; }
-        // path = "resources/sprites/sonic"
-        sprites = new BufferedImage[ snames.length ];
-        name = String.format("resources/sprites/%s/%s.png", name, "/%s" );
-        File f;
-        int c = 0;
-        for ( String s : snames ){
-            f = new File( String.format( name, s ) );
-            sprites[c] = ImageIO.read( f );
-            c += 1;
-        }
-        return sprites;
-    } // </loadSprites>
-    */
-    
     //
     // Static Methods
 
@@ -74,12 +58,11 @@ abstract public class Entity {
     public void remove() { entities.remove(this); }
     public static void removeAll() { entities.clear(); }
 
-    // Per-subclass
     public static HashMap<String, BufferedImage> cacheSprites(){
         // Loads the sprite sheet used for each Entity subclass as a static HashMap.
         // That way, every object gets to share. Y'know, inheritance.
         //
-        String[] paths = {"resources/sprites/sonic", "resources/sprites/ring", "resources/sprites/hazard"};
+        String[] paths = {"resources/sprites/sonic", "resources/sprites/ring", "resources/sprites/hazard", "resources/sprites/world"};
         //[] paths = ( new File("resources/sprites") ).listFiles();
         HashMap<String, BufferedImage> sprites = new HashMap<>();
 
@@ -102,31 +85,56 @@ abstract public class Entity {
     //
     // Update
     //
-    abstract public void update( double dt, double ts, int frame ); // DeltaTime and TimeScale
+    public void update( int frame, double dt ){
+        updateVec(xVec * dt, yVec * dt);
+        animUpdate(frame, dt);
+        addLifeTime(dt);
+        if ( getX() < -100 ) { die(); }
+    }
     abstract public void onCollide(Entity e);
-    public void die() { this.set_state(-1); }
+    abstract public void animUpdate(int frame, double dt);
+    public void die() { this.setState(-1); }
     //
     // Mutate Methods
     //
     public void setSprite( String name ){ this.sprite = getSprite(name);  }
 
-    public void set_state( int state ) { this.state = state; }
-    public void set_x( int x ) { this.x = x; }
-    public void set_y( int y ) { this.y = y; }
+    public void setState( int state ) { this.state = state; }
+    public void setX( double x ) { this.x = x; }
+    public void setY( double y ) { this.y = y; }
     public void setTag( int tag ) { this.tag = tag; }
-    public void setBounds( Rectangle bounds ) {this.bounds = bounds;}
+    public void setBounds( Rectangle bounds ) { this.bounds = bounds; }
 
+    //
+    // Vectors
     public void setPos(int x, int y) { this.x = x; this.y = y; this.bounds = new Rectangle(x,y,w,h); }
-    public void addVector(double x, double y){ this.x = getX()+x;this.y = getY()+y; this.bounds= new Rectangle( (int) this.x, (int) this.y,this.w,this.h); }
+    // xVec
+    public void setXVec(double xVec) { this.xVec = xVec; }
+    public void addXVec(double xVec) { this.xVec += xVec; }
+    public double getXVec() { return xVec; }
+    // yVec
+    public void setYVec(double yVec) { this.yVec = yVec; }
+    public void addYVec(double yVec) { this.yVec += yVec; }
+    public double getYVec() { return yVec; }
+    // Total
+    public void updateVec( double xVec, double yVec ){
+        x += xVec; y += yVec;
+        bounds.setLocation( (int) x, (int) y );
+    }
+    public void updateVec() {
+        x += xVec; y += yVec; // Positive X moves left, positive Y moves up.
+        bounds.setLocation( (int) x, (int) y ); // Bounds can only take integer values.
+    }
+    // Lifetime
+    public void addLifeTime(double dt) { this.lifetime += dt; }
+    public double getLifeTime() { return this.lifetime; }
     //
     // Access Methods
     //
     public static ArrayList<Entity> getEnts() { return entities; }
     public BufferedImage getSprite() { return this.sprite; }
     public static BufferedImage getSprite( String key ) { return sprites.get( key ); }
-
-    public String get_name() { return name; }
-    public int get_spriteid() { return spriteid; }
+    
     public double getX() { return x; }
     public double getY() { return y; }
     public int getState() { return state; }

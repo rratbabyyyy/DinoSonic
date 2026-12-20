@@ -15,47 +15,33 @@ public class Sonic extends Playable {
     //
     // Init
     //
-    private int rings;
-
-    private double deltaY;
-    private boolean godmode;
 
     //
     // Construction
     //
     public Sonic( int x, int y ) throws Exception{
         super("sonic", x, y, 20, 20);
-        godmode = false;
     }
-
-    //
-    // Update
-    //
-    @Override
-    public void update( double dt, double ts, int frame ){ //
-        checkCollide();
-        tryAction();
-        animUpdate(frame, ts);
-    } // </update()>
     //
     // Animation
     //
-    public void animUpdate( int frame, double ts ){ // Animation Update
-        switch ( getAction() ){
-            case "none" -> { anim_run(frame); } // Running
+    @Override
+    public void animUpdate( int frame, double dt ){ // Animation Update
+        switch ( action ){
+            case "none" -> { anim_run(frame, dt); } // Running
             case "jump" -> { anim_jump(frame); } // Jumping
-            case "duck" -> { anim_jump(frame); } // Running and spinning use the same animation
+            case "roll" -> { anim_jump(frame); } // Running and spinning use the same animation
         }
     } // </animUpdate()>
-    public void anim_run( int frame ){
-        if (frame % 6 == 0 ){
-            if ( getSprite() == getSprite("run1.png") ) {
+    public void anim_run( int frame, double dt ){
+        if ( (frame * dt)%6 == 0 ){
+            if ( sprite == sprites.get("run1.png") ) {
             setSprite("run2.png"); }
             else { setSprite("run1.png"); }
         }
     } // </anim_run()>
-    public void anim_jump( double gt ){
-        if ( gt % 6 < 1 ){
+    public void anim_jump( int frame ){
+        if ( frame % 6 < 1 ){
             if ( getSprite() == getSprite("ball1.png") ){
                 setSprite("ball2.png");
             }
@@ -64,64 +50,6 @@ public class Sonic extends Playable {
             }
         }
     } // </anim_jump()>
-
-    @Override
-    public void onCollide(Entity e){
-        switch (e.getTag()){
-            case 1 -> { die(); }
-            case 2 -> {
-                addRings(1);
-                if (getAction().equals("none")) {die(); }
-                else {
-                    if (getAction().equals("jump")){deltaY = 0.45;}
-                }
-            }
-            case 3 -> { addRings(1); }
-        }
-        e.onCollide(this);
-    }
-    @Override
-    public void die(){ if (godmode == false) { set_state(-1);} }
-    public void hit(){
-        if (getRings() == 0){ die(); }
-        else {setRings(0);}
-    }
-
-    //
-    public void checkCollide(){
-        // Checks through the list of entities to see if any are overlapping with the player.
-        //
-        // Collision Tags:
-        // 0=no-collide; 1=hazard; 2=enemy; 3=item;
-        for (Entity e: getEnts()){
-            if (e.getTag()==0) { continue; }
-            //System.out.println(e);
-            if ( e.getBounds().intersects( getBounds() ) ){ onCollide(e); }
-        }
-    }
-    @Override
-    public void jump(){
-        deltaY += 0.25;
-        //System.out.println("jumpin");
-        addVector(0, -4.5+deltaY );
-
-        // Cancel conditions
-        if ( getY() >= 66 ){ actionCancel(); set_y(66); deltaY = 0; }
-    }
-
-    //
-    // KeyListener Methods
-    //
-
-    //
-    // Access/Mutate
-    //
-
-    public int getRings() { return rings; }
-    public void setRings(int rings) {this.rings = rings;}
-    public void addRings(int rings) {this.rings += rings;}
-
-    public void setGodMode( boolean b ){ godmode = b; }
 
 } // </Sonic>
 // </>

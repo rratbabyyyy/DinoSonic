@@ -55,25 +55,33 @@ public class FrameBuffer extends JLabel {
         g.setColor( Color.BLACK );
     }
 
+    public void drawImage( BufferedImage img, int x, int y ){
+        g.drawImage(img, x, y, null);
+    }
+
+    //
+    // Title Screen
+    public void drawTitle(){
+        g.setColor( new Color(83, 83, 83) );
+        g.setFont( new Font( "Cosolas", 1, 9 ) );
+        g.drawString( String.format("Version %s", Engine.version), 246, 149 );
+
+        bgScroll = 0;
+    }
+
     //
     // Entities
-    public void drawBackground( int scroll ){
+    public void drawBackground( double scroll ){
         bgScroll += scroll;
         bgScroll = bgScroll % w;
         //System.out.println(bgScroll);
         g.drawImage( bg, bgScroll+x, 20+y, null );
         g.drawImage( bg, 300+bgScroll+x, 20+y, null );
     }
-    public void drawEntity(Entity e) { g.drawImage( e.getSprite(), (int) e.getX()+x, (int) e.getY()+y, null ); }
+    public void drawEntity(Entity e) { g.drawImage( e.getSprite(), (int) (e.getX()+x), (int) (e.getY()+y), null ); }
 
     //
     // HUD Elements:
-    public void drawTitle(){
-        newFrame();
-        g.setColor( Color.BLACK );
-        g.setFont( new Font( "Consolas", 1, 16 ) );
-        g.drawString("Press 'Space' to start", 15, 50);
-    }
     public void drawScore( double score, double multiplier ) {
         g.setFont( new Font( "Consolas", 1, 12 ) );
         g.drawString( String.format("SCORE: %.0f", score), 5+x, 15+y );

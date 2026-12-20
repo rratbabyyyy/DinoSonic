@@ -14,20 +14,128 @@ import java.awt.event.*;
 abstract public class Playable extends Entity implements KeyListener {
     //
     // Init
-    static final int spacebar = 32, down = 40;
-    //static final int s = down, w = spacebar;
+    public boolean spacebar = false;
+    public boolean down = false;
 
-    private KeyEvent k;
+    public boolean w, a, s, d;
 
-    private double activeFrames;
+    protected String action = "none";
 
-    private String action = "none";
+    private int rings;
+    protected int frame;
+
+    private boolean godmode;
+
+    private double jumpHeight;
+    private double gravity;
+    private final double jextra;
+
+    private boolean grounded;
+
+    private double xVel;
     
     //
     // Construction
     public Playable( String name, int x, int y, int w, int h) throws Exception{
         super(name, x, y, w, h, 0);
+        jumpHeight = -3.3;
+        jextra = -0.07;
+        gravity = 0.25;
+        godmode = false;
+        xVel = 0;
     }
+    //
+    // Entity Overrides
+    @Override
+    public void update(int frame, double dt){
+        // System.out.format( "Frame %s, Position(%s, %s), Vector(%s, %s)\n", frame, getX(), getY(), getXVec(), getYVec() );
+        this.frame = frame;
+        checkCollide();
+        checkAction();
+
+        if (a) { xVel = -1; }
+        if (d) {xVel = 1; }
+        setXVec( 2*xVel );
+
+        super.update(frame, dt);
+    }
+    
+    @Override
+    public void onCollide(Entity e){
+        switch (e.getTag()){
+            case 1 -> { die(); }
+            case 2 -> {
+                addRings(1);
+                if (getAction().equals("none")) { die(); }
+                else {
+                    if (getAction().equals("jump")){
+                        setYVec( -Math.abs( getYVec() ) ); // Bounce
+                    }
+                }
+            }
+            case 3 -> { addRings(1); }
+        }
+        e.onCollide(this);
+    }
+    @Override
+    public void die(){ if (godmode == false) { setState(-1);} }
+    public void hit(){
+        if (getRings() == 0){ die(); }
+        else {setRings(0);}
+    }
+
+    public void checkCollide(){
+        // Checks through the list of entities to see if any are overlapping with the player.
+        //
+        if ( getY() >= 66 ){
+            grounded = true;
+            setY(66);
+            setYVec(0);
+            if (action.equals("jump")){ actionCancel(); }
+        } else {
+            grounded = false;
+            addYVec(gravity);
+            if (spacebar) { addYVec(jextra); }
+        }
+        // Collision Tags:
+        // 0=no-collide; 1=hazard; 2=enemy; 3=item;
+        for (Entity e: getEnts()){
+            if (e.getTag()==0) { continue; }
+            //System.out.println(e);
+            if ( e.getBounds().intersects( getBounds() ) ){ onCollide(e); }
+        }
+    }
+
+    //
+    // Action Methods
+    public void checkAction(){
+        if (spacebar) {
+            if (grounded){
+                action = "jump";
+                jump();
+            }
+        }
+        else if (down){
+            if (!grounded) {
+                addYVec(gravity*2.5);
+            }
+            else { action = "roll"; }
+        }
+    }
+
+    public void actionCancel() {
+        action = "none";
+        setXVec(0);
+        setYVec(0);
+    }
+
+    public void jump(){
+        addYVec(jumpHeight);
+    }
+
+    public void roll(){
+    }
+
     //
     // KeyListener Methods
     @Override
@@ -38,45 +146,47 @@ abstract public class Playable extends Entity implements KeyListener {
         down=40
         s=83
         r=32
+
+        w=87; a=65; s=83; d=68;
         */
-        this.k = k;
-        if (action.equals("none")){
-            switch (k.getKeyCode()) {
-                case spacebar -> { action = "jump"; }
-                case down -> { action = "duck"; }
-            }
+        switch (k.getKeyCode()) {
+            case 32 -> { spacebar = true; }
+            case 40 -> { down = true; }
+
+            case 68 -> { d = true; }
+            case 65 -> { a = true; }
         }
     }
     @Override
     public void keyReleased(KeyEvent k){
-        this.k = null;
-        if (action.equals("jump")) {return;}
-        setAction("none");
+        switch ( k.getKeyCode() ){
+            case 32 -> { spacebar = false; }
+            case 40 -> { down = false; }
+
+            case 68 -> { d = false; xVel = 0; }
+            case 65 -> { a = false; xVel = 0; }
+        }
     }
     @Override
     public void keyTyped(KeyEvent k){}
-
     //
-    // Action Methods
-    public void tryAction(){
-        switch (action) {
-            case "jump" -> { jump(); }
-            case "duck" -> { setActiveFrames(15); } // Not in the game yet lmao
-        }
-    }
-    public void jump(){}
 
     //
     // Access/Mutate
-    public KeyEvent getKey() { return k; }
+    public int getRings() { return rings; }
+    public void setRings(int rings) {this.rings = rings;}
+    public void addRings(int rings) {this.rings += rings;}
 
-    public String getAction() {return action;}
-    public void setAction(String action) {this.action = action;}
+    public void setGodMode( boolean b ){ godmode = b; }
 
-    public double getActiveFrames() { return activeFrames; }
-    public void changeActiveFrames() { if (activeFrames > 0) { activeFrames--; } }
-    public void setActiveFrames(double f) {this.activeFrames = f;}
-    public void actionCancel() { activeFrames = 0; action = "none"; }
+    public String getAction() { return action; }
+    public void setAction(String action) { this.action = action; }
+
+    public void setJumpHeight( double j ) { jumpHeight = j; }
+    public double getJumpHeight() { return jumpHeight; }
+
+    public void setGravity( double g ) { gravity = g; }
+    public double getGravity() { return gravity; }
 
 } // </Playable>
 // </>

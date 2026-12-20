@@ -12,24 +12,37 @@ public class Ring extends Entity {
     //
     public Ring( int x, int y ) throws Exception {
         super( "ring", x, y, 20, 20, 3);
-        this.setTag(3);
+        setTag(3);
+        setXVec(2);
     } // </Ring()>
+
+    public static void spawnRow( int rings ) throws Exception {
+        // Spawn a row of rings, with a chance of spawning in the air.
+        int y = 66;
+        if ( Math.random() > 0.5 ) { y += 30; }
+        for (int i = 1; i < rings + 1; i++){
+            entities.add( new Ring( (300 + 30*i), y ) );
+        }
+    }
+
     //
     // Update
     //
+    /*
     @Override
-    public void update( double dt, double ts, int frame ) {
+    public void update( double dt ) {
         //set_x( get_x() - 2 );
-        double vec = -2*ts;
-        addVector( vec, 0 );
-        animUpdate( frame, ts );
+        addVector( -2, 0 );
+        if ( getX() <= -20 ){ die(); }
+        animUpdate( getLifeTime(), dt );
         //if (this.get_x() <= 40) { die(); }
 
     } // </update()>
-    public void animUpdate( int frame, double ts ){
-        double gt = frame * ts;
-        if ( getX() <= -20 ){ die(); }
-        if ( gt % 10 < 1 ) {
+    */
+    @Override
+    public void animUpdate( int frame, double dt ){
+        //double gt = frame * ts;
+        if ( frame % 10 == 0 ) {
             if ( getSprite() == getSprite("ring1.png") )
             { setSprite("ring2.png"); }
             else { setSprite("ring1.png"); }
@@ -42,7 +55,7 @@ public class Ring extends Entity {
 
     @Override
     public void die(){
-        this.set_state(-1);
+        this.setState(-1);
     }
 
 

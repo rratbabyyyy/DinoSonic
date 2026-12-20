@@ -1,27 +1,30 @@
-# DinoSonic v1.1
+# DinoSonic v1.2
+
 Created 12 December, 2026 by [rratbabyyyy](https://github.com/rratbabyyyy)
 
-Updated 18 December, 2026
+Updated 19 December, 2026
 
 ## Info
-Made this in a week as an excuse to experiment with Java game development.
+
+Dumb lil Sonic clone of the Chrome Dinosaur game.
 
 Built on Java 27.0.1.1.
 
-## For any other developers
-I'm sorry.
-
 ## Manual
+
 - Spacebar: Jump
 - Spin: Down Arrow
 
 Those are the only controls lmao.
 
+## For any other developers
+
+I'm sorry.
+
 ## TODO
 
 - Improve the broken-ass score system.
-- Add input buffering.
 - Redraw the spike sprite.
 - Add more hazards types.
 - Run gameLoop as a TimerTask.
-- Add sound?
+- Sound?

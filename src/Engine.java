@@ -11,13 +11,15 @@ public class Engine {
     //
     // Init
     //
-
+    public static final String version = "1.2";
+    
     private int gamestate, frame;
     // gamestate; 0 = main menu; 1 = in-game;
 
     private long fstart;
     private final long start, fps;
-    private double score, dt, ts;
+    private double score, dt;
+    private final double ts = 1;
     private double multiplier;
 
     private final GameWindow window;
@@ -67,13 +69,11 @@ public class Engine {
     // State Changes
     //
     public void newGame() throws Exception {
+        System.gc();
         gamestate = 1;
         dt = 1;
-        ts = 1;
         score = 0;
-        ts = 1;
         scrolled = 0;
-
         Entity.removeAll();
 
         sonic = new Sonic( 30, 66 );
@@ -86,10 +86,13 @@ public class Engine {
     public void waitStart() throws Exception{
         try{
             fb.drawTitle();
-            sonic.set_state(0);
-            sonic.update(dt, 1, frame);
-            System.out.println( sonic.getKey().getKeyCode() );
-            if ( sonic.getKey().getKeyCode() == 32 ) { newGame(); }
+            fb.drawBackground(0);
+            sonic.update(frame, 1);
+
+            fb.drawImage( Entity.getSprite("menu2.png"), 0, -6 );
+
+            if ( sonic.spacebar == true ) { newGame(); }
+
         } catch ( NullPointerException e0 ) {}
     }
 
@@ -106,9 +109,7 @@ public class Engine {
                 if ( Math.random() <= 0.9 ){
                     Entity.add( new Hazard(300, 69) );
                 } else {
-                    Entity.add( new Ring(300, 66) );
-                    Entity.add( new Ring(330, 66) );
-                    Entity.add( new Ring(360, 66) );
+                    Ring.spawnRow(3);
                 }
             }
         }
@@ -125,15 +126,15 @@ public class Engine {
 
         //
         // Rendering
-
-        // HUD
-        fb.drawBackground(-2);
-        fb.drawScore(score, multiplier);
-        fb.drawRings( sonic.getRings() );
-        fb.drawFps( getDtDouble() );
+        fb.drawBackground( (int) -2*ts );
 
         // Entities
         for ( Entity e: Entity.getEnts() ) { fb.drawEntity(e); }
+
+        // HUD
+        fb.drawScore(score, multiplier);
+        fb.drawRings( sonic.getRings() );
+        fb.drawFps( getDtDouble() );
 
     } // </update()>
 
@@ -154,9 +155,9 @@ public class Engine {
         int r = 0; // The number of entities that need to be removed.
         ArrayList<Entity> id = new ArrayList<>(); // An array containing the indexes of the entities to remove.
         for ( Entity e : Entity.getEnts() ){
-            e.update( getDtDouble(), ts, frame );
+            e.update( frame, 1 );
             if (e.getState() == -1) {
-                if (e.get_name().equals("sonic")){gamestate = 0; return;}
+                if (e.equals(sonic)){gamestate = 0; return;}
                 id.add(e);
                 r++;
             }
