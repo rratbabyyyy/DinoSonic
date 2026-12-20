@@ -24,6 +24,5 @@ I'm sorry.
 ## TODO
 
 - Improve the broken-ass score system.
-- Redraw the spike sprite.
 - Add more hazards types.
 - Sound?
