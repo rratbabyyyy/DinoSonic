@@ -1,8 +1,8 @@
-# DinoSonic v1.2
+# DinoSonic v1.3
 
 Created 12 December, 2026 by [rratbabyyyy](https://github.com/rratbabyyyy)
 
-Updated 19 December, 2026
+Updated 21 December, 2026
 
 ## Info
 
