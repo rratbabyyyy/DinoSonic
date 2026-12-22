@@ -35,14 +35,14 @@ public class Sonic extends Playable {
     } // </animUpdate()>
     public void anim_run( int frame, double ts ){
         if ( (frame * ts)%6 == 0 ){
-            if ( sprite == sprites.get("run1.png") ) {
+            if ( getSprite().equals("run1.png") ) {
             setSprite("run2.png"); }
             else { setSprite("run1.png"); }
         }
     } // </anim_run()>
     public void anim_jump( int frame ){
         if ( frame % 6 < 1 ){
-            if ( getSprite() == getSprite("ball1.png") ){
+            if ( getSprite().equals("ball1.png") ){
                 setSprite("ball2.png");
             }
             else {

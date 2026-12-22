@@ -12,9 +12,12 @@ import java.util.TimerTask;
 
 public class App {
     public static void main( String[] args ) throws Exception {
+        System.out.println("Starting DinoSonic:");
         Engine engine = new Engine( 1280, 720, 62.5 );
+        engine.setVisible();
         engine.newGame();
         engine.setGameState(0);
+        System.out.println("Starting 'DinoSonic':");
         //engine.gameLoop();
         
         // Running the loop as a TimerTask now.

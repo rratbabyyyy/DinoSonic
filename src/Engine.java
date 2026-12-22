@@ -1,11 +1,13 @@
 
 
 import Entities.*;
-import java.awt.image.BufferedImage;
-import java.io.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
-import javax.imageio.ImageIO;
 
 public class Engine {
     //
@@ -19,6 +21,7 @@ public class Engine {
     private long fstart;
     private final long start, fps;
     private double score, dt;
+    private int highscore;
     private double ts = 1;
     private double multiplier;
 
@@ -38,12 +41,24 @@ public class Engine {
         fb = new FrameBuffer( 300, 169, 0, 0 );
         fb.setBounds(0, 0, x, y);
         fb.setBg( 247, 247, 247 );
-        //canvas = window.getCanvas();
         window.add(fb);
-        fb.setBackground((BufferedImage) (ImageIO.read(new File("resources/sprites/world/foreground.png"))));
+        fb.setBackground("foreground.png");
+
+        //
+        // Load High Score
+        {
+            try{
+                try (FileReader reader = new FileReader( new File("data.txt") )) {
+                    highscore = (int) reader.read();
+                }
+                System.out.format("\nHi-Score: %s\n", highscore);
+            } catch (FileNotFoundException e) {
+                highscore = 0;
+                //new File( "data.txt" );
+            }
+        }
 
         gamestate = 0;
-        window.setVisible(true);
 
         start = System.nanoTime();
     } // </Engine()>
@@ -90,6 +105,7 @@ public class Engine {
         ts = 1.0;
         score = 0;
         scrolled = 0;
+        multiplier = 1;
         Entity.removeAll();
 
         sonic = new Sonic( 30, 66 );
@@ -103,10 +119,9 @@ public class Engine {
     public void waitStart() throws Exception{
         //try{
             fb.drawTitle();
+            fb.drawHighScore(highscore);
             fb.drawBackground(0);
             sonic.update(frame, 1);
-
-            fb.drawImage( Entity.getSprite("menu2.png"), 0, -6 );
 
             if ( sonic.spacebar == true ) { newGame(); }
 
@@ -114,20 +129,14 @@ public class Engine {
     }
 
     public void inGame() throws Exception {
-        if (frame % 6 < 1){
-            score++;
-            /*
-            switch ( (int) score ){
-                case 0 -> { ts = 1; }
-                case 250 -> { ts = 1.1; }
-                case 500 -> { ts = 1.2; }
-                case 750 -> { ts = 1.3; }
-                case 1000 -> { ts = 1.4; }
-                case 1250 -> { ts = 1.5; }
-                default -> { break; }
-            }
+        if (frame % 6 == 0){
+            multiplier = 1d + (double) sonic.getRings() / 50;
+            score += 1 * multiplier;
             //if (score == 4) { ts = 10; }
-            */
+        }
+        if ( score <= 2000 ){
+            if ( score < 100 ) {}
+            else { ts = ( 1.0 + ( (score-100) / 1000) ); }
         }
         { // Spawning random entities
             int variance = ( (int) Math.random() * 150 ) - 75;
@@ -136,7 +145,7 @@ public class Engine {
                     Item.chaosEmerald();
                 }
                 else if ( Math.random() <= 0.9 ){
-                    Entity.add( new Hazard(300, 69) );
+                    Entity.add( new Hazard(350, 69) );
                 } else {
                     Item.spawnRow(3);
                 }
@@ -144,10 +153,12 @@ public class Engine {
         }
 
         { // Score
+            /*
             int rings = sonic.getRings();
             multiplier = 1f * ( rings/100f + 1f );
             double dscore = rings * multiplier;
             score += dscore * getDtDouble();
+            */
             scrolled -= 2;
         }
         updateAll(); // Update all entities
@@ -195,7 +206,21 @@ public class Engine {
         for ( Entity e : Entity.getEnts() ){
             e.update( frame, ts );
             if (e.getState() == -1) {
-                if (e.equals(sonic)){gamestate = 0; return;}
+                // Is Sonic dead?
+                if (e.equals(sonic)){
+                    gamestate = 0;
+                    System.out.format("\nYou died!\nScore: %s\n", (int) score );
+                    // Is it a new Hi-Score?
+                    if ( score > highscore ){
+                        highscore = (int) score;
+                        saveHighScore();
+                        System.out.println( "New High-Score!" );
+                    }
+
+                    return;
+                }
+                // If it was an enemy, how many points do we add?
+                addScore( e.getScore() * multiplier );
                 id.add(e);
                 r++;
             }
@@ -208,6 +233,16 @@ public class Engine {
     public void render() throws Exception {
         //fb.setBounds( 0, 0, window.getWidth(), window.getHeight() );
         fb.render( window.getWidth() );
+    }
+
+    public void saveHighScore() {
+        try{
+            try (FileWriter writer = new FileWriter( new File("data.txt") )) {
+                writer.write(highscore);
+            }
+        } catch ( IOException e ) {
+            System.out.println("Error: Could not save score.");
+        }
     }
 
     //
@@ -223,8 +258,13 @@ public class Engine {
     //
     // Mutate Methods
     //
-    public void addScore( int score ) { this.score += score; }
-    public void setGameState(int gamestate) { this.gamestate = gamestate; }
+    public void addScore( double score ) { this.score += score; }
+    public void setGameState(int gamestate) {
+        this.gamestate = gamestate;
+        System.gc();
+    }
+
+    public void setVisible() { window.setVisible(true); }
 
     //
     public void quit(){

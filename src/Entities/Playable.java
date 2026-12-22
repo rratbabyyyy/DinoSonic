@@ -32,17 +32,17 @@ abstract public class Playable extends Entity implements KeyListener {
 
     private boolean grounded;
 
-    private double xVel;
+    //private double xVel;
     
     //
     // Construction
     public Playable( String name, int x, int y, int w, int h) throws Exception{
         super(name, x, y, w, h, 0);
         jumpHeight = -3.3;
-        jextra = -0.07;
+        jextra = -0.09;
         gravity = 0.25;
         godmode = false;
-        xVel = 0;
+        //xVel = 0;
     }
     //
     // Entity Overrides
@@ -65,23 +65,25 @@ abstract public class Playable extends Entity implements KeyListener {
     
     @Override
     public void onCollide(Entity e){
-        switch (e.getTag()){
-            case 1 -> { die(); }
-            case 2 -> {
-                addRings(1);
-                if (getAction().equals("none")) { die(); }
-                else {
-                    if (getAction().equals("jump")){
-                        setYVec( -Math.abs( getYVec() ) ); // Bounce
-                    }
+        switch ( e.getTag() ){
+            case 1 -> { die(); } // Hazard
+            case 2 -> { // Enemy
+                if ( action.equals("none") ){ die(); } // If doing nothing, die
+                else { if ( action.equals("jump") ){
+                    setYVec( -1* Math.abs( getYVec() ) );
+                    addYVec( -2 );
+                    //setYVec(jumpHeight);
                 }
             }
-            case 3 -> {
-                if ( e.getName().equals("emerald") ) { addRings(49); }
-                addRings(1);
+            }
+            case 3 -> { // Item
+                switch ( e.getName() ){
+                    case "ring" -> { addRings(1); }
+                    case "emerald" -> { addRings(50); }
+                }
             }
         }
-        e.onCollide(this);
+        e.onCollide( this );
     }
     @Override
     public void die(){ if (godmode == false) { setState(-1);} }
@@ -169,8 +171,8 @@ abstract public class Playable extends Entity implements KeyListener {
             case 32 -> { spacebar = false; }
             case 40 -> { down = false; }
 
-            case 68 -> { d = false; xVel = 0; }
-            case 65 -> { a = false; xVel = 0; }
+            //case 68 -> { d = false; xVel = 1; }
+            //case 65 -> { a = false; xVel = -1; }
         }
     }
     @Override

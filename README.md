@@ -23,6 +23,4 @@ I'm sorry.
 
 ## TODO
 
-- Improve the broken-ass score system.
-- Add more hazards types.
 - Sound?

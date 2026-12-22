@@ -23,9 +23,8 @@ abstract public class Entity {
     // Static Fields
     //
     protected static final ArrayList<Entity> entities = new ArrayList<>();
-    protected static final HashMap<String, BufferedImage> sprites = cacheSprites();
 
-    protected BufferedImage sprite;
+    private String sprite;
     
     private int state;
     private double x, y;
@@ -37,6 +36,8 @@ abstract public class Entity {
 
     private double xVec, yVec;
 
+    private int score; // The score value to add upon death.
+
     // Construction
     public Entity( String name, int x, int y, int w, int h, int tag ) throws Exception {
         this.name = name;
@@ -45,6 +46,22 @@ abstract public class Entity {
         this.tag = tag;
         this.bounds = new Rectangle(x,y,w,h);
         this.state = 0;
+        // Set the initial sprite
+        switch (name){
+            // Playable
+            case "sonic" -> { sprite = "run1.png"; }
+            // Hazard
+            case "spikes" -> { sprite = "spikes.png"; }
+            case "spikes2" -> { sprite = "spikes2.png"; }
+            case "motobug" -> { sprite = "motobug.png"; }
+            case "buzzbomber" -> { sprite = "buzzbomber.png"; }
+            case "rocket" -> { sprite = "rocket1.png"; }
+            // Item
+            case "ring" -> { sprite = "ring1.png"; }
+            case "emerald" -> { sprite = "emerald1.png"; }
+            // default
+            default -> { sprite = "ball2.png"; }
+        }
     }
 
     //
@@ -56,7 +73,7 @@ abstract public class Entity {
     public void remove() { entities.remove(this); }
     public static void removeAll() { entities.clear(); }
 
-    public static HashMap<String, BufferedImage> cacheSprites(){
+    public HashMap<String, BufferedImage> cacheSprites(){
         // Loads the sprite sheet used for each Entity subclass as a static HashMap.
         // That way, every object gets to share. Y'know, inheritance.
         //
@@ -75,10 +92,6 @@ abstract public class Entity {
         }
         return sprites;
     } // </>
-    public static void trashSprites( HashMap<String, BufferedImage> sprites ){
-        // Unloads sprites. Nuff said.
-        sprites = null;
-    }
 
     //
     // Update
@@ -94,7 +107,7 @@ abstract public class Entity {
     //
     // Mutate Methods
     //
-    public void setSprite( String name ){ this.sprite = getSprite(name);  }
+    public void setSprite( String sprite ){ this.sprite = sprite;  }
 
     public String getName() { return name; }
 
@@ -126,8 +139,11 @@ abstract public class Entity {
     // Access Methods
     //
     public static ArrayList<Entity> getEnts() { return entities; }
-    public BufferedImage getSprite() { return this.sprite; }
-    public static BufferedImage getSprite( String key ) { return sprites.get( key ); }
+    public String getSprite() { return this.sprite; }
+    //public static BufferedImage getSprite( String key ) { return sprites.get( key ); }
+
+    public int getScore() { return score; }
+    public void setScore( int score ) { this.score = score; }
     
     public double getX() { return x; }
     public double getY() { return y; }

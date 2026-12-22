@@ -12,6 +12,7 @@ public class Item extends Entity {
     //
     public Item( String name, int x, int y ) throws Exception {
         super( name, x, y, 20, 20, 3);
+        // Default sprite
         setTag(3);
         setXVec(-2);
     } // </Ring()>
@@ -49,14 +50,14 @@ public class Item extends Entity {
         switch ( getName() ) {
             case "ring" -> {
                 if ( frame % 10 == 0 ) {
-                    if ( getSprite() == getSprite("ring1.png") )
+                    if ( getSprite().equals("ring1.png") )
                     { setSprite("ring2.png"); }
                     else { setSprite("ring1.png"); }
                 }
             }
             case "emerald" -> {
-                if ( frame % 4 == 0 ) {
-                    if ( getSprite() == getSprite("emerald1.png") )
+                if ( frame % 2 == 0 ) {
+                    if ( getSprite().equals("emerald1.png") )
                     { setSprite("emerald2.png"); }
                     else { setSprite("emerald1.png"); }
                 }
