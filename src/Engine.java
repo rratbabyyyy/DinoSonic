@@ -13,7 +13,7 @@ public class Engine {
     //
     // Init
     //
-    public static final String version = "1.2";
+    public static final String version = "1.3";
     
     private int gamestate, frame;
     // gamestate; 0 = main menu; 1 = in-game;
