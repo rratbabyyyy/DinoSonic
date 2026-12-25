@@ -1,0 +1,5 @@
+// DinoSonic settings
+// (If you ever need to restore this file, just delete it. The engine'll auto-generate a new one.)
+width=1280
+height=720
+tickrate=60

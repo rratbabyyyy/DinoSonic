@@ -15,42 +15,42 @@ public class Hazard extends Entity {
         int w = 20;
         int h = 20;
         int tag = 0;
-        double xVec = -2;
+        float xVec = -2;
         // Mark the kind of hazard as a random int from 0-1.
         int kind = (int) Math.round( Math.random() * 4 );
         switch (kind){
             case 0 -> { // Spikes
                 name = "spikes";
-                w = 12; h = 18;
+                w = 12; h = 14;
                 tag = 1;
             }
             case 1 -> { // Two spikes
                 name = "spikes2";
-                w = 24; h = 18;
+                w = 24; h = 14;
                 tag = 1;
             }
             case 2 -> { // Motobug
                 name = "motobug";
                 w = 17;
-                h = 16;
-                xVec = -1 * ( 2.5 + Math.random() * 2 );
+                h = 8;
+                xVec = (float) ( -1 * ( 2.5 + Math.random() ) );
                 tag = 2;
             }
             case 3 -> { // Buzz Bomber
                 name = "buzzbomber";
                 w = 17;
-                h = 16;
-                xVec = -1 * ( 3.5 + Math.random() * 2 );
+                h = 8;
+                xVec = (float) ( -1 * ( 3.5 + Math.random() ) );
                 tag = 2;
-                y -= 35;
+                y -= 34;
             }
             case 4 -> { // Rocket
                 name = "rocket";
-                w = 8;
-                h = 11;
-                xVec = -1 * ( 2.5 + Math.random() );
+                w = 5;
+                h = 8;
+                xVec = (float) ( -1 * ( 2.5 + Math.random() ) );
                 tag = 1;
-                if ( Math.random() >= 0.5 ){ y -= 30; }
+                if ( Math.random() >= 0.5 ){ y -= 34; }
             }
         }
         super( name, x, y, w, h, tag );
@@ -66,13 +66,9 @@ public class Hazard extends Entity {
     }
     */
     @Override
-    public void animUpdate(int frame, double dt){
+    public void animUpdate( int frame ){
         if ( getName().equals("rocket") ){
-            if ( frame % 2 == 0 ){
-                if ( getSprite().equals("rocket1.png") ) {
-                    setSprite("rocket3.png");
-                } else { setSprite("rocket1.png"); }
-            }
+            animToggle( "rocket1.png", "rocket3.png", 2, frame );
         }
     }
 

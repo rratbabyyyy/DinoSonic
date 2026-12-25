@@ -20,14 +20,14 @@ public class Item extends Entity {
     public static void spawnRow( int rings ) throws Exception {
         // Spawn a row of rings, with a chance of spawning in the air.
         int y = 66;
-        if ( Math.random() > 0.5 ) { y -= 30; }
+        if ( Math.random() >= 0.5 ) { y -= 35; }
         for (int i = 1; i < rings + 1; i++){
-            entities.add( new Item( "ring", (300 + 30*i), y ) );
+            add( new Item( "ring", (300 + 30*i), y ) );
         }
     }
 
     public static void chaosEmerald() throws Exception {
-        entities.add( new Item( "emerald", 300, 66 ) );
+        add( new Item( "emerald", 300, 66 ) );
     }
 
     //
@@ -45,24 +45,10 @@ public class Item extends Entity {
     } // </update()>
     */
     @Override
-    public void animUpdate( int frame, double dt ){
-        //double gt = frame * ts;
+    public void animUpdate( int frame ){
         switch ( getName() ) {
-            case "ring" -> {
-                if ( frame % 10 == 0 ) {
-                    if ( getSprite().equals("ring1.png") )
-                    { setSprite("ring2.png"); }
-                    else { setSprite("ring1.png"); }
-                }
-            }
-            case "emerald" -> {
-                if ( frame % 2 == 0 ) {
-                    if ( getSprite().equals("emerald1.png") )
-                    { setSprite("emerald2.png"); }
-                    else { setSprite("emerald1.png"); }
-                }
-            }
-
+            case "ring" -> { animToggle( "ring1.png", "ring2.png", 10, frame ); }
+            case "emerald" -> { animToggle("emerald1.png", "emerald2.png", 2, frame); }
         }
     } // </animUpdate()>
     @Override

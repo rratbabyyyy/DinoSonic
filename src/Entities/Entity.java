@@ -2,17 +2,15 @@
 Entity
 
 Created 12 December, 2026
+
+README:
+The abstract class that all dynamic game objects inherit from.
 */
 
 package Entities;
 
 import java.awt.Rectangle;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
-import javax.imageio.ImageIO;
 
 abstract public class Entity {
     //
@@ -21,20 +19,22 @@ abstract public class Entity {
 
     //
     // Static Fields
-    //
     protected static final ArrayList<Entity> entities = new ArrayList<>();
+    //public static int frame;
+    //public static double ts;
 
-    private String sprite;
-    
-    private int state;
-    private double x, y;
-    private final int w, h; // The width and height of the entity's hitbox.
+    //
+    // Non-Static Fields
+    private String sprite; // 'frame.png'
+    private int state; // 0 = alive; -1 = dead and queued for removal.
+    private float x, y; // The X and Y components of the entity's position.
+    //private final int w, h; // The width and height of the entity's hitbox.
     private int tag;   // The entity's tag is used as a shorthand for which behaviour to trigger when Sonic collides with it.
                         // 0=no-collide; 1=hazard; 2=enemy; 3=ring;
-    private Rectangle bounds;
+    private Rectangle bounds; // The entity's hitbox.
     private final String name;
 
-    private double xVec, yVec;
+    private float xVec, yVec;
 
     private int score; // The score value to add upon death.
 
@@ -42,10 +42,10 @@ abstract public class Entity {
     public Entity( String name, int x, int y, int w, int h, int tag ) throws Exception {
         this.name = name;
         this.x = x; this.y = y;
-        this.w = w; this.h = h;
         this.tag = tag;
         this.bounds = new Rectangle(x,y,w,h);
         this.state = 0;
+        //
         // Set the initial sprite
         switch (name){
             // Playable
@@ -73,37 +73,33 @@ abstract public class Entity {
     public void remove() { entities.remove(this); }
     public static void removeAll() { entities.clear(); }
 
-    public HashMap<String, BufferedImage> cacheSprites(){
-        // Loads the sprite sheet used for each Entity subclass as a static HashMap.
-        // That way, every object gets to share. Y'know, inheritance.
-        //
-        String[] paths = {"resources/sprites/sonic", "resources/sprites/ring", "resources/sprites/hazard", "resources/sprites/world"};
-        //[] paths = ( new File("resources/sprites") ).listFiles();
-        HashMap<String, BufferedImage> sprites = new HashMap<>();
-
-        for (String path: paths){
-            // Before this, I was loading the sprites per-object.
-            File[] dir = ( new File( path ) ).listFiles();  // dir = The list of files within the sprite directory.
-                                                            // Still needs to be culled down.
-            for (File f: dir){
-                try { sprites.put( f.getName(), ImageIO.read(f) ); } //
-                catch (IOException e){} // Any files that can't be read as an image are skipped.
-            }
-        }
-        return sprites;
-    } // </>
-
     //
     // Update
     //
-    public void update( int frame, double ts){
+    public void update( int frame, float ts){
         updateVec(xVec * ts, yVec * ts);
-        animUpdate(frame, ts);
+        animUpdate(frame);
         if ( getX() < -100 ) { die(); }
     }
     abstract public void onCollide(Entity e);
-    abstract public void animUpdate(int frame, double ts);
     public void die() { this.setState(-1); }
+
+    //
+    // Animation Methods
+    abstract public void animUpdate( int frame );
+
+    public void animToggle( String f1, String f2, int freq, int frame ){
+        // Toggles between two frames of animation every few frames, at a given frequency.
+        //
+        // Currently, no animation is longer than two frames, so I may not need to implement an
+        // animCycle method.
+        if ( frame % freq == 0 ){
+            if ( sprite.equals(f2) ) {
+                sprite = f1;
+            } else { sprite = f2; }
+        }
+    }
+
     //
     // Mutate Methods
     //
@@ -112,22 +108,22 @@ abstract public class Entity {
     public String getName() { return name; }
 
     public void setState( int state ) { this.state = state; }
-    public void setX( double x ) { this.x = x; }
-    public void setY( double y ) { this.y = y; }
+    public void setX( float x ) { this.x = x; }
+    public void setY( float y ) { this.y = y; }
     public void setTag( int tag ) { this.tag = tag; }
     public void setBounds( Rectangle bounds ) { this.bounds = bounds; }
 
     //
     // Vectors
-    public void setXVec(double xVec) { this.xVec = xVec; }
-    public void addXVec(double xVec) { this.xVec += xVec; }
+    public void setXVec( float xVec ) { this.xVec = xVec; }
+    public void addXVec( float xVec ) { this.xVec += xVec; }
     public double getXVec() { return xVec; }
     // yVec
-    public void setYVec(double yVec) { this.yVec = yVec; }
-    public void addYVec(double yVec) { this.yVec += yVec; }
-    public double getYVec() { return yVec; }
+    public void setYVec( float yVec ) { this.yVec = yVec; }
+    public void addYVec( float yVec ) { this.yVec += yVec; }
+    public float getYVec() { return yVec; }
     // Total
-    public void updateVec( double xVec, double yVec ){
+    public void updateVec( float xVec, float yVec ){
         x += xVec; y += yVec;
         bounds.setLocation( (int) x, (int) y );
     }
@@ -145,8 +141,8 @@ abstract public class Entity {
     public int getScore() { return score; }
     public void setScore( int score ) { this.score = score; }
     
-    public double getX() { return x; }
-    public double getY() { return y; }
+    public float getX() { return x; }
+    public float getY() { return y; }
     public int getState() { return state; }
     public int getTag() { return tag; }
     public Rectangle getBounds() { return bounds; }

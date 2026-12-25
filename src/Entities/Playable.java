@@ -9,15 +9,13 @@ An abstract class representing an entity that can respond to user input.
 
 package Entities;
 
-import java.awt.event.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 
 abstract public class Playable extends Entity implements KeyListener {
     //
     // Init
-    public boolean spacebar = false;
-    public boolean down = false;
-
-    public boolean w, a, s, d;
+    public boolean spacebar, down, enter, esc, w, a, s, d;
 
     protected String action = "none";
 
@@ -26,9 +24,9 @@ abstract public class Playable extends Entity implements KeyListener {
 
     private boolean godmode;
 
-    private double jumpHeight;
-    private double gravity;
-    private final double jextra;
+    private final float jumpHeight;
+    private final float gravity;
+    private final float jextra;
 
     private boolean grounded;
 
@@ -38,18 +36,19 @@ abstract public class Playable extends Entity implements KeyListener {
     // Construction
     public Playable( String name, int x, int y, int w, int h) throws Exception{
         super(name, x, y, w, h, 0);
-        jumpHeight = -3.3;
-        jextra = -0.09;
-        gravity = 0.25;
+        jumpHeight = -3.2f;
+        jextra = -0.1f;
+        gravity = 0.24f;
         godmode = false;
         //xVel = 0;
     }
     //
     // Entity Overrides
     @Override
-    public void update(int frame, double ts){
-        // System.out.format( "Frame %s, Position(%s, %s), Vector(%s, %s)\n", frame, getX(), getY(), getXVec(), getYVec() );
+    public void update(int frame, float ts){
+        // System.out.format( "Frame %s, Action '%s', Position(%s, %s), Vector(%s, %s)\n", frame, action, getX(), getY(), getXVec(), getYVec() );
         this.frame = frame;
+        //System.out.println( getEnts().toString() );
         checkCollide();
         checkAction();
 
@@ -70,7 +69,7 @@ abstract public class Playable extends Entity implements KeyListener {
             case 2 -> { // Enemy
                 if ( action.equals("none") ){ die(); } // If doing nothing, die
                 else { if ( action.equals("jump") ){
-                    setYVec( -1* Math.abs( getYVec() ) );
+                    setYVec( (float) ( -1 * Math.abs( getYVec() ) ) );
                     addYVec( -2 );
                     //setYVec(jumpHeight);
                 }
@@ -86,7 +85,7 @@ abstract public class Playable extends Entity implements KeyListener {
         e.onCollide( this );
     }
     @Override
-    public void die(){ if (godmode == false) { setState(-1);} }
+    public void die(){ if (godmode == false) { setState(-1); } }
     public void hit(){
         if (getRings() == 0){ die(); }
         else {setRings(0);}
@@ -99,11 +98,11 @@ abstract public class Playable extends Entity implements KeyListener {
             grounded = true;
             setY(66);
             setYVec(0);
-            if (action.equals("jump")){ actionCancel(); }
+            if (action.equals("jump")) { actionCancel(); }
         } else {
             grounded = false;
-            addYVec(gravity);
-            if (spacebar) { addYVec(jextra); }
+            addYVec( gravity );
+            if ( spacebar && ( getYVec() <= 0 ) ) { addYVec( jextra ); }
         }
         // Collision Tags:
         // 0=no-collide; 1=hazard; 2=enemy; 3=item;
@@ -125,14 +124,17 @@ abstract public class Playable extends Entity implements KeyListener {
         }
         else if (down){
             if (!grounded) {
-                addYVec(gravity*2.5);
+                addYVec( gravity * 2.5f );
             }
             else { action = "roll"; }
         }
+        // if (!down && (action.equals("roll")) ) { actionCancel(); }
     }
 
     public void actionCancel() {
-        action = "none";
+        if ( grounded && down ) {
+            action = "roll";
+        } else { action = "none"; }
         setXVec(0);
         setYVec(0);
     }
@@ -150,6 +152,10 @@ abstract public class Playable extends Entity implements KeyListener {
     public void keyPressed(KeyEvent k){
         /*
         Key Codes:
+
+        enter=10
+        esc=27
+
         spacebar=32
         down=40
         s=83
@@ -157,22 +163,29 @@ abstract public class Playable extends Entity implements KeyListener {
 
         w=87; a=65; s=83; d=68;
         */
+        System.out.format( "%s: %s\n", k.getKeyChar(), k.getKeyCode() );
         switch (k.getKeyCode()) {
+            case 10 -> { enter = true; }
+            case 27 -> { esc = true; }
+
             case 32 -> { spacebar = true; }
             case 40 -> { down = true; }
 
-            case 68 -> { d = true; }
-            case 65 -> { a = true; }
+            // case 68 -> { d = true; }
+            // case 65 -> { a = true; }
         }
     }
     @Override
     public void keyReleased(KeyEvent k){
         switch ( k.getKeyCode() ){
+            case 10 -> { enter = false; }
+            case 27 -> { esc = true; }
+
             case 32 -> { spacebar = false; }
             case 40 -> { down = false; }
 
-            //case 68 -> { d = false; xVel = 1; }
-            //case 65 -> { a = false; xVel = -1; }
+            // case 68 -> { d = false; xVel = 1; }
+            // case 65 -> { a = false; xVel = -1; }
         }
     }
     @Override
@@ -190,10 +203,8 @@ abstract public class Playable extends Entity implements KeyListener {
     public String getAction() { return action; }
     public void setAction(String action) { this.action = action; }
 
-    public void setJumpHeight( double j ) { jumpHeight = j; }
     public double getJumpHeight() { return jumpHeight; }
 
-    public void setGravity( double g ) { gravity = g; }
     public double getGravity() { return gravity; }
 
 } // </Playable>

@@ -13,10 +13,6 @@ package Entities;
 
 public class Sonic extends Playable {
     //
-    // Init
-    //
-
-    //
     // Construction
     //
     public Sonic( int x, int y ) throws Exception{
@@ -26,30 +22,13 @@ public class Sonic extends Playable {
     // Animation
     //
     @Override
-    public void animUpdate( int frame, double ts ){ // Animation Update
+    public void animUpdate( int frame ){ // Animation Update
         switch ( action ){
-            case "none" -> { anim_run(frame, ts); } // Running
-            case "jump" -> { anim_jump(frame); } // Jumping
-            case "roll" -> { anim_jump(frame); } // Running and spinning use the same animation
+            case "none" -> { animToggle( "run1.png", "run2.png", 6, frame ); } // Running
+            case "jump" -> { animToggle( "ball1.png", "ball2.png", 6, frame ); } // Jumping
+            case "roll" -> { animToggle( "ball1.png", "ball2.png", 6, frame ); } // Rolling; same animation as the jump
         }
-    } // </animUpdate()>
-    public void anim_run( int frame, double ts ){
-        if ( (frame * ts)%6 == 0 ){
-            if ( getSprite().equals("run1.png") ) {
-            setSprite("run2.png"); }
-            else { setSprite("run1.png"); }
-        }
-    } // </anim_run()>
-    public void anim_jump( int frame ){
-        if ( frame % 6 < 1 ){
-            if ( getSprite().equals("ball1.png") ){
-                setSprite("ball2.png");
-            }
-            else {
-                setSprite("ball1.png");
-            }
-        }
-    } // </anim_jump()>
+    }
 
 } // </Sonic>
 // </>
